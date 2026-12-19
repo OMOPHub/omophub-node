@@ -1,0 +1,24 @@
+CHANGELOG.md
+  h_ab4fdc3d784201 16
+package-lock.json
+  h_ab4fdc3d784201 717-719,727-729,744-746,761-763,778-780,795-797,812-814,829-831,836-838,849-851,856-858,869-871,876-878,889-891,896-898,909-911,916-918,929-931,936-938,949-951,965-981,983-985,1000-1002,1017-1019,1741-1758,1801-1803,1823,1830-1832,1836,1846-1861,1865-1867,2006-2008,2014-2015,2028-2029,2033
+src/client.ts
+  h_ab4fdc3d784201 171
+src/fhir/interfaces/resolve-options.ts
+  h_ab4fdc3d784201 12
+test/client-http.test.ts
+  h_ab4fdc3d784201 255-264
+test/fhir/fhir.test.ts
+  h_ab4fdc3d784201 304
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "eb523155cdde232fbd03022c7ae2552ef7cc871a",
+  "prompts": {},
+  "humans": {
+    "h_ab4fdc3d784201": {
+      "author": "alex-omophub <alex@omophub.com>"
+    }
+  }
+}
