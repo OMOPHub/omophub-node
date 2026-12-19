@@ -112,10 +112,14 @@ export class Fhir {
     coding: Coding[],
     options: ResolveCodeableConceptOptions & PostOptions = {},
   ): Promise<OMOPHubResponse<FhirCodeableConceptResult>> {
-    if (!Array.isArray(coding) || coding.length < 1 || coding.length > 20) {
+    if (
+      !Array.isArray(coding) ||
+      (coding.length < 1 && !options.text?.trim()) ||
+      coding.length > 20
+    ) {
       return syntheticError<FhirCodeableConceptResult>(
         'validation_error',
-        '`coding` must be an array of 1–20 entries.',
+        '`coding` must be an array of 1–20 entries, or empty with text.',
       );
     }
     const { signal, headers, query, idempotencyKey, ...rest } = options;

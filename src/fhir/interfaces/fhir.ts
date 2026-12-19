@@ -45,8 +45,9 @@ export interface FhirResolution {
   standard_concept: ResolvedConcept;
   value_as_concept?: ResolvedConcept;
   value_target_field?: string;
+  resolution_reason?: string;
   mapping_type: string;
-  target_table: string;
+  target_table: string | null;
   domain_resource_alignment?: string;
   similarity_score?: number;
   /** Quality bucket: typically `'high'`, `'medium'`, `'low'`, or `'manual_review'`. */
@@ -76,13 +77,14 @@ export interface FhirBatchResult {
 
 export interface FhirCodeableConceptResult {
   input: Record<string, unknown>;
+  selection?: { reason: string; hierarchy: 'verified' | 'unavailable' | 'not_applicable' };
   /**
    * The best-matching coding resolved to a standard concept. Wrapped as
    * `{ input, resolution }` — the same shape `fhir.resolve()` returns —
    * because the server reports both the original coding and the resolution
    * details per-pick.
    */
-  best_match?: FhirResolveResult;
+  best_match?: FhirResolveResult | null;
   alternatives: FhirResolveResult[];
   unresolved: Record<string, unknown>[];
 }

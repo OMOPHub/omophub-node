@@ -173,7 +173,9 @@ describe('client.fhir.resolve', () => {
     const fetchMock = createMockFetch();
     enqueueSuccess(fetchMock, mockResolution);
     const client = new OMOPHub('oh_test', { fetch: fetchMock });
-    const { error } = await client.fhir.resolve({ coding: { display: 'blood glucose' } });
+    const { error } = await client.fhir.resolve({
+      coding: { display: 'blood glucose' },
+    });
     expect(error).toBeNull();
     expect(fetchMock).toHaveBeenCalledOnce();
   });
@@ -194,7 +196,10 @@ describe('client.fhir.resolve', () => {
 describe('client.fhir.resolveBatch', () => {
   test('hits POST /fhir/resolve/batch with 1-100 codings', async () => {
     const fetchMock = createMockFetch();
-    enqueueSuccess(fetchMock, { results: [], summary: { total: 2, resolved: 2, failed: 0 } });
+    enqueueSuccess(fetchMock, {
+      results: [],
+      summary: { total: 2, resolved: 2, failed: 0 },
+    });
     const client = new OMOPHub('oh_test', { fetch: fetchMock });
     await client.fhir.resolveBatch(
       [
@@ -241,7 +246,11 @@ describe('client.fhir.resolveCodeableConcept', () => {
     await client.fhir.resolveCodeableConcept(
       [
         { system: SNOMED_SYSTEM, code: DIABETES_CODE },
-        { system: 'http://hl7.org/fhir/sid/icd-10-cm', code: 'E11.9', userSelected: true },
+        {
+          system: 'http://hl7.org/fhir/sid/icd-10-cm',
+          code: 'E11.9',
+          userSelected: true,
+        },
       ],
       { text: 'Type 2 diabetes', resourceType: 'Condition' },
     );
@@ -283,15 +292,26 @@ test('pins every FHIR resolver and preserves the source version and served relea
     code: 'A05.1',
     version: 'ICD10CM FY2025 code descriptions',
   };
-  const meta = { vocab_release: '2024.2', omop_version: '20240830', fhir_id: 'omop-v20240830' };
+  const meta = {
+    vocab_release: '2024.2',
+    omop_version: '20240830',
+    fhir_id: 'omop-v20240830',
+  };
   enqueueRawBody(fetch, { success: true, data: mockResolution, meta });
   await client.fhir.resolve(coding);
   expect(new Headers(lastCall(fetch).init.headers).get('X-Vocab-Release')).toBe('2024.2');
-  const opts = { vocabRelease: meta.fhir_id };
+  const opts = { vocabRelease: meta.fhir_id, resolutionMode: 'exact' as const };
   for (const [field, call] of [
     ['', () => client.fhir.resolve({ coding, ...opts })],
     ['codings', () => client.fhir.resolveBatch([coding], opts)],
-    ['coding', () => client.fhir.resolveCodeableConcept([coding], opts)],
+    [
+      'coding',
+      () =>
+        client.fhir.resolveCodeableConcept([coding], {
+          ...opts,
+          selectionPolicy: 'contextual',
+        }),
+    ],
   ] as const) {
     enqueueRawBody(fetch, { success: true, data: {}, meta });
     const result = await call();
@@ -300,9 +320,45 @@ test('pins every FHIR resolver and preserves the source version and served relea
     expect(JSON.parse(init.body as string)).toEqual({
       ...(field ? { [field]: [coding] } : coding),
       vocab_release: meta.fhir_id,
+      resolution_mode: 'exact',
+      ...(field === 'coding' ? { selection_policy: 'contextual' } : {}),
     });
     expect(result.meta?.vocab_release).toBe(meta.vocab_release);
     expect(result.meta?.omop_version).toBe('20240830');
     expect(result.meta?.fhir_id).toBe(meta.fhir_id);
   }
+  expect(fetch.mock.calls.map(([url, init]) => `${init?.method} ${url}`)).toEqual([
+    'POST https://api.omophub.com/v1/fhir/resolve',
+    'POST https://api.omophub.com/v1/fhir/resolve',
+    'POST https://api.omophub.com/v1/fhir/resolve/batch',
+    'POST https://api.omophub.com/v1/fhir/resolve/codeable-concept',
+  ]);
+});
+
+test('keeps contextual evidence, unmapped alternatives and failures distinct', async () => {
+  const fetch = createMockFetch();
+  const client = new OMOPHub('oh_test', { fetch });
+  const result = {
+    selection: { reason: 'mapped', hierarchy: 'not_applicable' },
+    best_match: mockResolution,
+    alternatives: [
+      {
+        input: { system: SNOMED_SYSTEM, code: 'example' },
+        resolution: {
+          standard_concept: { concept_id: 0 },
+          resolution_reason: 'no_standard_mapping',
+          target_table: null,
+        },
+      },
+    ],
+    unresolved: [{ error: { code: 'lookup_unavailable' } }],
+  };
+  enqueueSuccess(fetch, result);
+  const { data } = await client.fhir.resolveCodeableConcept(
+    [mockResolution.input, result.alternatives[0].input, { system: SNOMED_SYSTEM, code: 'retry' }],
+    { selectionPolicy: 'contextual', resolutionMode: 'exact' },
+  );
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(lastCall(fetch).url).toBe('https://api.omophub.com/v1/fhir/resolve/codeable-concept');
+  expect(data).toEqual(result);
 });
