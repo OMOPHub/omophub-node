@@ -79,6 +79,15 @@ const ancestors = await client.hierarchy.ancestors(201826, { maxLevels: 3 });
 
 ## FHIR-to-OMOP Resolution
 
+Use `vocabVersion` on the client to set the default OMOP release. Pass
+`vocabRelease` to any resolver method to override it for one call.
+The response exposes `meta.vocab_release`, `meta.omop_version` and `meta.fhir_id`.
+
+For example, `2024.2`, `20240830` and `omop-v20240830` select the same release.
+The SDK sends the client default in `X-Vocab-Release`. A source `Coding.version`
+must match the edition in that release. A mismatch can reject a whole batch.
+Omit the source version when it is unknown.
+
 Resolve FHIR coded values to OMOP standard concepts in one call:
 
 ```ts

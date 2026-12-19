@@ -4,8 +4,16 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-19
+
+### Breaking change
+
+- Autocomplete now uses `/search/autocomplete`. Remove `includeContext` and read `suggestion`, `type` and `count` from each entry. Use `search.basic()` when you need concept records or identifiers. The response includes `page_size`.
+- Use `domainIds` for filtering. The deprecated `domains` alias still works.
+
 ### Security
 
+- Updated the development lockfile to Vite 8.4.4 and semver 7.8.6.
 - Updated Vitest and its coverage provider to 4.1.12 or later and enforced
   patched Vite and source-map-js versions in development tooling.
 - Added `npm run audit:dependencies` to CI to audit the full lockfile,
@@ -13,11 +21,15 @@ All notable changes to this project will be documented in this file. The format 
 
 ### Added
 
+- All three FHIR resolvers accept `vocabRelease` for one request and `version` for the coding's source edition. Results expose `meta.omop_version` and `meta.fhir_id` alongside `meta.vocab_release`.
+
 - `RelationshipFilter.targetVocabularies` restricts an advanced-search
   relationship filter to targets in the given vocabularies (for example,
   concepts that map to SNOMED).
 
 ### Fixed
+
+- The client now sends `vocabVersion` using `X-Vocab-Release`. Explicit request selectors take precedence over the client default. Previously, a request for a historical release could return the current mapping.
 
 - The live exact-match search smoke test now tolerates rate-limit responses
   from its no-retry client, matching the other live API smoke tests.
@@ -26,20 +38,6 @@ All notable changes to this project will be documented in this file. The format 
 
 - `RelationshipFilter.direction` now accepts `'both'`, which the API has
   always supported.
-
-## [1.2.0] - 2026-09-08
-
-### Changed
-
-- Autocomplete now calls the canonical `/search/autocomplete` endpoint and
-  models its compact `suggestion`/`type`/`count` entries. `domainIds` remains
-  supported, and the deprecated `domains` option maps to `domain_ids`.
-- **Breaking TypeScript API changes:** `AutocompleteOptions.includeContext`
-  was removed. `AutocompleteEntry` no longer exposes `concept_id`, `concept_code`,
-  `vocabulary_id`, `domain_id`, `concept_class_id`, `standard_concept`, or `context`.
-- **Migration:** remove `includeContext` from autocomplete options and display
-  `suggestion`, `type`, and `count`. Use `search.basic()` when concept records
-  and identifiers are needed.
 
 ## [1.1.1] - 2026-09-07
 
@@ -170,8 +168,8 @@ Standalone: omophubFhirUrl, getApiKey, setApiKey, hasApiKey
 ```
 
 <!-- Reference-style version links. -->
-[Unreleased]: https://github.com/OMOPHub/omophub-node/compare/v1.2.0...HEAD
-[1.2.0]: https://github.com/OMOPHub/omophub-node/compare/v1.1.1...v1.2.0
+[Unreleased]: https://github.com/OMOPHub/omophub-node/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/OMOPHub/omophub-node/compare/v1.1.1...v2.0.0
 [1.1.1]: https://github.com/OMOPHub/omophub-node/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/OMOPHub/omophub-node/releases/tag/v1.1.0
 [1.0.1]: https://github.com/OMOPHub/omophub-node/releases/tag/v1.0.1

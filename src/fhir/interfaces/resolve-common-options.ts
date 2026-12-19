@@ -5,6 +5,8 @@
  * replication.
  */
 export interface ResolveCommonOptions {
+  /** OMOP release alias, YYYYMMDD date or FHIR ID. Overrides the client default. */
+  vocabRelease?: string;
   /** FHIR resource type for context-aware mapping (e.g. `'Condition'`, `'Observation'`). */
   resourceType?: string;
   /** Include Phoebe-style recommendations alongside the resolution. */
