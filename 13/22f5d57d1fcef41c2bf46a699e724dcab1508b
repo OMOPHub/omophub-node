@@ -1,0 +1,25 @@
+CHANGELOG.md
+  s_9f96a7071da775::t_8f0414d958b275 7,9,11,34-35,175-176
+package-lock.json
+  s_9f96a7071da775::t_ccf05f858b85b6 3,9
+package.json
+  s_9f96a7071da775::t_c83a57a83a769e 3
+src/version.ts
+  s_9f96a7071da775::t_e2d4a4c0abb2f1 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1322f5d57d1fcef41c2bf46a699e724dcab1508b",
+  "prompts": {},
+  "sessions": {
+    "s_9f96a7071da775": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a289e3-2081-7f60-9c62-eea7f125067f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "alex-omophub <alex@omophub.com>"
+    }
+  }
+}
