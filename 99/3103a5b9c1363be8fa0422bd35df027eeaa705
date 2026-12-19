@@ -1,0 +1,43 @@
+README.md
+  s_027c2343523788::t_a244c3e43f64c3 82-90
+src/client.ts
+  s_9f96a7071da775::t_eb364c82e3d8d9 41,166-181
+src/common/utils/unwrap-envelope.ts
+  s_9f96a7071da775::t_9443fd70a7cc95 42-43
+src/fhir/interfaces/fhir.ts
+  s_9f96a7071da775::t_50e429214fc912 8-9
+src/fhir/interfaces/resolve-common-options.ts
+  s_9f96a7071da775::t_16f67c75f99b9d 8-9
+src/fhir/interfaces/resolve-options.ts
+  s_9f96a7071da775::t_6e0c28387cbfd3 20-21
+src/interfaces.ts
+  s_9f96a7071da775::t_0ba1f776e7ab3f 44-45
+test/client-http.test.ts
+  s_9f96a7071da775::t_e16f38fa8d3035 234,242-252
+test/fhir/fhir.test.ts
+  s_9f96a7071da775::t_ca84660c84b215 3-8,277-307
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "993103a5b9c1363be8fa0422bd35df027eeaa705",
+  "prompts": {},
+  "sessions": {
+    "s_027c2343523788": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a289e3-2081-7f60-9c62-eea7f125067f",
+        "model": "unknown"
+      },
+      "human_author": "alex-omophub <alex@omophub.com>"
+    },
+    "s_9f96a7071da775": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a289e3-2081-7f60-9c62-eea7f125067f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "alex-omophub <alex@omophub.com>"
+    }
+  }
+}
