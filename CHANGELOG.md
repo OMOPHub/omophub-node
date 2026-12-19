@@ -4,16 +4,11 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
-## [2.0.1] - 2026-12-19
+## [1.2.0] - 2026-12-19
 
-### Fixed
+This release supersedes the GitHub-only 2.0.0 and 2.0.1 builds. It retains the behavior of 2.0.1 and continues the npm 1.x series.
 
-- The exported `__version__` and default User-Agent now report the package version. The 2.0.0 GitHub build reported 1.1.1.
-- The npm release workflow now runs on Node 24 with support for trusted publishing.
-
-## [2.0.0] - 2026-12-19
-
-### Breaking change
+### Autocomplete migration from 1.1.1
 
 - Autocomplete now uses `/search/autocomplete`. Remove `includeContext` and read `suggestion`, `type` and `count` from each entry. Use `search.basic()` when you need concept records or identifiers. The response includes `page_size`.
 - Use `domainIds` for filtering. The deprecated `domains` alias still works.
@@ -35,6 +30,8 @@ All notable changes to this project will be documented in this file. The format 
   concepts that map to SNOMED).
 
 ### Fixed
+
+- The SDK version and default User-Agent match the package version.
 
 - The client now sends `vocabVersion` using `X-Vocab-Release`. Explicit request selectors take precedence over the client default. Previously, a request for a historical release could return the current mapping.
 
@@ -175,9 +172,8 @@ Standalone: omophubFhirUrl, getApiKey, setApiKey, hasApiKey
 ```
 
 <!-- Reference-style version links. -->
-[Unreleased]: https://github.com/OMOPHub/omophub-node/compare/v2.0.1...HEAD
-[2.0.1]: https://github.com/OMOPHub/omophub-node/compare/v2.0.0...v2.0.1
-[2.0.0]: https://github.com/OMOPHub/omophub-node/compare/v1.1.1...v2.0.0
+[Unreleased]: https://github.com/OMOPHub/omophub-node/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/OMOPHub/omophub-node/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/OMOPHub/omophub-node/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/OMOPHub/omophub-node/releases/tag/v1.1.0
 [1.0.1]: https://github.com/OMOPHub/omophub-node/releases/tag/v1.0.1
