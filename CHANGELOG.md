@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-19
+
+### Fixed
+
+- The exported `__version__` and default User-Agent now report the package version. The 2.0.0 GitHub build reported 1.1.1.
+- The npm release workflow now runs on Node 24 with support for trusted publishing.
+
 ## [2.0.0] - 2026-12-19
 
 ### Breaking change
@@ -168,7 +175,8 @@ Standalone: omophubFhirUrl, getApiKey, setApiKey, hasApiKey
 ```
 
 <!-- Reference-style version links. -->
-[Unreleased]: https://github.com/OMOPHub/omophub-node/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/OMOPHub/omophub-node/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/OMOPHub/omophub-node/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/OMOPHub/omophub-node/compare/v1.1.1...v2.0.0
 [1.1.1]: https://github.com/OMOPHub/omophub-node/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/OMOPHub/omophub-node/releases/tag/v1.1.0
