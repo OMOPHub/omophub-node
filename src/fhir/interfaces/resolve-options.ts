@@ -17,6 +17,8 @@ import type { ResolveCommonOptions } from './resolve-common-options.js';
 export interface ResolveOptions extends ResolveCommonOptions {
   // Flat-form fields
   system?: string;
+  /** Coding.version for the source terminology within the selected release. */
+  version?: string;
   code?: string;
   display?: string;
   vocabularyId?: string;

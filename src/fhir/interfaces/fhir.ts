@@ -5,6 +5,8 @@
  */
 export interface Coding {
   system?: string;
+  /** Coding.version for the source terminology within the selected release. */
+  version?: string;
   code?: string;
   display?: string;
   /** Whether this coding was explicitly chosen by the user (FHIR spec). */

@@ -231,7 +231,7 @@ describe('OMOPHub HTTP dispatch', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  test('attaches X-Vocab-Version header when vocabVersion is set', async () => {
+  test('attaches X-Vocab-Release header when vocabVersion is set', async () => {
     const fetchMock = createMockFetch();
     enqueueSuccess(fetchMock, {});
 
@@ -239,7 +239,17 @@ describe('OMOPHub HTTP dispatch', () => {
     await client.get('/concepts/201826');
 
     const { init } = lastCall(fetchMock);
-    expect(new Headers(init.headers).get('x-vocab-version')).toBe('2025.1');
+    expect(new Headers(init.headers).get('x-vocab-release')).toBe('2025.1');
+  });
+
+  test('per-call query release takes precedence over the client default', async () => {
+    const fetch = createMockFetch();
+    enqueueSuccess(fetch, {});
+    const client = new OMOPHub('oh_test', { fetch, vocabVersion: '2026.2' });
+    await client.get('/concepts/1', { query: { vocabRelease: '2024.2' } });
+    const { init, url } = lastCall(fetch);
+    expect(url).toContain('vocab_release=2024.2');
+    expect(new Headers(init.headers).has('X-Vocab-Release')).toBe(false);
   });
 
   test('per-call headers merge onto client headers', async () => {

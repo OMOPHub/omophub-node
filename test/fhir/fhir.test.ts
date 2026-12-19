@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { OMOPHub } from '../../src/client.js';
-import { createMockFetch, enqueueSuccess, lastCall } from '../helpers/mock-fetch.js';
+import {
+  createMockFetch,
+  enqueueRawBody,
+  enqueueSuccess,
+  lastCall,
+} from '../helpers/mock-fetch.js';
 
 const SNOMED_SYSTEM = 'http://snomed.info/sct';
 const DIABETES_CODE = '44054006';
@@ -268,4 +273,35 @@ describe('client.fhir.resolveCodeableConcept', () => {
     expect(error?.name).toBe('validation_error');
     expect(fetchMock).not.toHaveBeenCalled();
   });
+});
+
+test('pins every FHIR resolver and preserves the source version and served release', async () => {
+  const fetch = createMockFetch();
+  const client = new OMOPHub('oh_test', { fetch, vocabVersion: '2024.2' });
+  const coding = {
+    system: 'http://hl7.org/fhir/sid/icd-10-cm',
+    code: 'A05.1',
+    version: 'ICD10CM FY2025 code descriptions',
+  };
+  const meta = { vocab_release: '2024.2', omop_version: '20240830', fhir_id: 'omop-v20240830' };
+  enqueueRawBody(fetch, { success: true, data: mockResolution, meta });
+  await client.fhir.resolve(coding);
+  expect(new Headers(lastCall(fetch).init.headers).get('X-Vocab-Release')).toBe('2024.2');
+  const opts = { vocabRelease: meta.fhir_id };
+  for (const [field, call] of [
+    ['', () => client.fhir.resolve({ coding, ...opts })],
+    ['codings', () => client.fhir.resolveBatch([coding], opts)],
+    ['coding', () => client.fhir.resolveCodeableConcept([coding], opts)],
+  ] as const) {
+    enqueueRawBody(fetch, { success: true, data: {}, meta });
+    const result = await call();
+    const { init } = lastCall(fetch);
+    expect(new Headers(init.headers).has('X-Vocab-Release')).toBe(false);
+    expect(JSON.parse(init.body as string)).toEqual({
+      ...(field ? { [field]: [coding] } : coding),
+      vocab_release: meta.fhir_id,
+    });
+    expect(result.meta?.omop_version).toBe('20240830');
+    expect(result.meta?.fhir_id).toBe(meta.fhir_id);
+  }
 });
