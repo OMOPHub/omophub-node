@@ -252,6 +252,16 @@ describe('OMOPHub HTTP dispatch', () => {
     expect(new Headers(init.headers).has('X-Vocab-Release')).toBe(false);
   });
 
+  test('a release already in the path overrides the client default', async () => {
+    const fetch = createMockFetch();
+    enqueueSuccess(fetch, {});
+    const client = new OMOPHub('oh_test', { fetch, vocabVersion: '2026.2' });
+    await client.get('/concepts/1?vocab_release=2024.2', { query: { includeSynonyms: true } });
+    const { init, url } = lastCall(fetch);
+    expect(new URL(url).searchParams.get('vocab_release')).toBe('2024.2');
+    expect(new Headers(init.headers).has('X-Vocab-Release')).toBe(false);
+  });
+
   test('per-call headers merge onto client headers', async () => {
     const fetchMock = createMockFetch();
     enqueueSuccess(fetchMock, {});

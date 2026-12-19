@@ -9,7 +9,7 @@ import type { ResolveCommonOptions } from './resolve-common-options.js';
  *
  * At minimum, `code` (or `coding.code`) is required.
  *
- * Common knobs (`resourceType`, `includeRecommendations`,
+ * Common options (`vocabRelease`, `resourceType`, `includeRecommendations`,
  * `recommendationsLimit`, `includeQuality`, `onUnmapped`) are inherited
  * from `ResolveCommonOptions` and shared with `resolveBatch` /
  * `resolveCodeableConcept`.

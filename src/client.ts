@@ -168,7 +168,7 @@ export class OMOPHub {
     if (
       this.vocabVersion &&
       !headers.has('X-Vocab-Release') &&
-      !new URLSearchParams(query).has('vocab_release') &&
+      !new URL(url).searchParams.has('vocab_release') &&
       !(
         path.startsWith('/fhir/resolve') &&
         body &&

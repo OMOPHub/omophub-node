@@ -301,6 +301,7 @@ test('pins every FHIR resolver and preserves the source version and served relea
       ...(field ? { [field]: [coding] } : coding),
       vocab_release: meta.fhir_id,
     });
+    expect(result.meta?.vocab_release).toBe(meta.vocab_release);
     expect(result.meta?.omop_version).toBe('20240830');
     expect(result.meta?.fhir_id).toBe(meta.fhir_id);
   }
