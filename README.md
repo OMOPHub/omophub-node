@@ -186,6 +186,12 @@ omophubFhirUrl('r5');  // → "https://fhir.omophub.com/fhir/r5"
 omophubFhirUrl('r4b'); // → "https://fhir.omophub.com/fhir/r4b"
 ```
 
+For raw `CodeSystem/$lookup` responses, find `display` by name and read
+`valueString`. Keep repeated `property` entries. For `vocabulary-id` and
+`invalid-reason`, read `valueString` with `valueCode` as a fallback for older
+servers. For `valid-start-date` and `valid-end-date`, read `valueDateTime`
+with `valueDate` as a fallback.
+
 **When to use which**: the Concept Resolver (`client.fhir.resolve`) gives you OMOP-enriched answers - standard concept ID, CDM target table, mapping quality. Use the FHIR server URL directly with a FHIR client when you need raw FHIR responses for FHIR-native tooling.
 
 ## Semantic Search

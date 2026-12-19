@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-19
+
+### Added
+
+- Set `resolutionMode` to `exact` on any FHIR resolver to disable semantic fallback.
+- Use `selectionPolicy: 'contextual'` to rank CodeableConcept candidates. Responses expose selection evidence, resolution reasons and alternative mappings. Existing defaults are unchanged.
+- CodeableConcept requests can supply an empty coding list with nonblank text.
+
+### Compatibility
+
+- For users calling raw FHIR `$lookup`, the README covers both legacy and updated property types. The SDK resolvers continue to use the REST response envelope.
+
 ## [1.2.0] - 2026-12-19
 
 This release supersedes the GitHub-only 2.0.0 and 2.0.1 builds. It retains the behavior of 2.0.1 and continues the npm 1.x series.
@@ -172,7 +184,8 @@ Standalone: omophubFhirUrl, getApiKey, setApiKey, hasApiKey
 ```
 
 <!-- Reference-style version links. -->
-[Unreleased]: https://github.com/OMOPHub/omophub-node/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/OMOPHub/omophub-node/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/OMOPHub/omophub-node/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/OMOPHub/omophub-node/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/OMOPHub/omophub-node/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/OMOPHub/omophub-node/releases/tag/v1.1.0
