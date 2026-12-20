@@ -379,6 +379,32 @@ test('keeps the coding edition scoped to the source system', async () => {
   }
 });
 
+test('keeps the edition when a flat field supplies a missing coding source', async () => {
+  const coding = { code: DIABETES_CODE, version: 'source-edition' };
+  for (const source of [{ system: SNOMED_SYSTEM }, { vocabularyId: 'SNOMED' }]) {
+    const fetchMock = createMockFetch();
+    enqueueSuccess(fetchMock, mockResolution);
+    const client = new OMOPHub('oh_test', { fetch: fetchMock });
+    await client.fhir.resolve({ coding, ...source });
+    expect(JSON.parse(lastCall(fetchMock).init.body as string).version).toBe(coding.version);
+  }
+});
+
+test.each([1, 20])('accepts a recommendation limit of %i', async (recommendationsLimit) => {
+  const fetchMock = createMockFetch();
+  enqueueSuccess(fetchMock, mockResolution);
+  const client = new OMOPHub('oh_test', { fetch: fetchMock });
+  await client.fhir.resolve({
+    system: SNOMED_SYSTEM,
+    code: DIABETES_CODE,
+    includeRecommendations: true,
+    recommendationsLimit,
+  });
+  expect(JSON.parse(lastCall(fetchMock).init.body as string).recommendations_limit).toBe(
+    recommendationsLimit,
+  );
+});
+
 test('rejects invalid JS flags and limits before any FHIR request', async () => {
   const fetchMock = createMockFetch();
   const { fhir } = new OMOPHub('oh_test', { fetch: fetchMock });
@@ -388,8 +414,11 @@ test('rejects invalid JS flags and limits before any FHIR request', async () => 
     await fhir.resolve({ ...coding, includeQuality: invalid }),
     await fhir.resolveBatch([coding], { includeRecommendations: invalid }),
     await fhir.resolveCodeableConcept([{ ...coding, userSelected: invalid }]),
-    await fhir.resolveCodeableConcept([coding], { recommendationsLimit: 2.9 }),
   ])
     expect(result.error?.name).toBe('validation_error');
+  for (const recommendationsLimit of [0, 2.9, 21, Number.NaN]) {
+    const result = await fhir.resolveCodeableConcept([coding], { recommendationsLimit });
+    expect(result.error?.name).toBe('validation_error');
+  }
   expect(fetchMock).not.toHaveBeenCalled();
 });

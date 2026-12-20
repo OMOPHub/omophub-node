@@ -89,15 +89,18 @@ export class Fhir {
     // Merge order: coding first, flat overrides — lets callers spread a
     // FHIR object and then patch specific fields.
     const merged = coding ? { ...coding, ...stripUndefined(flatFields) } : flatFields;
-    // A nested edition belongs to its source terminology. A flat version is
-    // authoritative even when the caller replaces the coding system.
-    if (
-      coding &&
-      options.version === undefined &&
-      ((options.system !== undefined && options.system !== coding.system) ||
-        (options.vocabularyId !== undefined && options.vocabularyId !== coding.vocabularyId))
-    ) {
-      delete merged.version;
+    // Completing a coding with no source preserves its edition. A new
+    // vocabulary pin takes precedence over an existing system on the server.
+    if (coding && options.version === undefined) {
+      const changedSystem =
+        coding.system !== undefined &&
+        options.system !== undefined &&
+        options.system !== coding.system;
+      const changedVocabulary =
+        options.vocabularyId !== undefined &&
+        (coding.vocabularyId !== undefined || coding.system !== undefined) &&
+        options.vocabularyId !== coding.vocabularyId;
+      if (changedSystem || changedVocabulary) delete merged.version;
     }
     const error = validateResolverOptions(options, coding ? [coding] : []);
     if (error) return syntheticError<FhirResolveResult>('validation_error', error);
