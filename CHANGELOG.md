@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+### Added
+
+- Use `fhirExpansionProperties` to read properties from R4/R4B expansion extensions or R5 native fields, including repeated properties and typed values.
+- Use `fhirConceptMapReference` to read bare or versioned ConceptMap URLs from translation matches. The map version stays separate from the target coding's vocabulary release.
+
 ## [1.3.0] - 2026-12-19
 
 ### Added
