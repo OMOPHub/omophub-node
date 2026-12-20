@@ -34,6 +34,9 @@ test('reads legacy and versioned match parts without using Coding.version as the
     expect(fhirConceptMapReference({ part: [coding, { name, valueUri: `${url}|2.0.0` }] })).toEqual(
       { url, version: '2.0.0' },
     );
+    expect(
+      fhirConceptMapReference({ part: [{ name, valueCanonical: `${url}|2.0.0#group` }] }),
+    ).toEqual({ url: `${url}#group`, version: '2.0.0' });
     expect(fhirConceptMapReference({ part: [{ name, valueUri: url }] })).toEqual({ url });
     expect(
       fhirConceptMapReference({ part: [{ name, valueCanonical: `${url}|20240830` }] }),

@@ -36,7 +36,10 @@ export function fhirConceptMapReference(
   const refs = objects(match.part).filter((p) => p.name === 'source' || p.name === 'originMap');
   if (refs.length !== 1) return undefined;
   const ref = refs[0]?.valueUri ?? refs[0]?.valueCanonical;
-  if (typeof ref !== 'string' || !/^[^|\s]+(?:\|[^|\s]+)?$/.test(ref)) return undefined;
-  const [url = '', version] = ref.split('|');
+  if (typeof ref !== 'string') return undefined;
+  const parsed = /^([^|#\s]+)(?:\|([^|#\s]+))?(#[^|#\s]+)?$/.exec(ref);
+  if (!parsed) return undefined;
+  const [, base, version, fragment = ''] = parsed;
+  const url = base + fragment;
   return version ? { url, version } : { url };
 }
