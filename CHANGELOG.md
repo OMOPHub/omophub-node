@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+### Fixed
+
+- A flat system or vocabulary override no longer inherits a different source's nested Coding version. Explicit versions still take precedence.
+- FHIR resolvers reject invalid boolean flags and recommendation limits before sending a request.
+
 ### Added
 
 - Use `fhirExpansionProperties` to read properties from R4/R4B expansion extensions or R5 native fields, including repeated properties and typed values.
