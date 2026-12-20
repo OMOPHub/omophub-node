@@ -362,3 +362,34 @@ test('keeps contextual evidence, unmapped alternatives and failures distinct', a
   expect(lastCall(fetch).url).toBe('https://api.omophub.com/v1/fhir/resolve/codeable-concept');
   expect(data).toEqual(result);
 });
+
+test('keeps the coding edition scoped to the source system', async () => {
+  const coding = { system: SNOMED_SYSTEM, code: DIABETES_CODE, version: 'source-edition' };
+  for (const [overrides, expected] of [
+    [{ system: 'http://loinc.org', code: '001' }, undefined],
+    [{ vocabularyId: 'LOINC' }, undefined],
+    [{ system: SNOMED_SYSTEM }, 'source-edition'],
+    [{ system: 'http://loinc.org', version: 'replacement' }, 'replacement'],
+  ] as const) {
+    const fetchMock = createMockFetch();
+    enqueueSuccess(fetchMock, mockResolution);
+    const client = new OMOPHub('oh_test', { fetch: fetchMock });
+    await client.fhir.resolve({ coding, ...overrides });
+    expect(JSON.parse(lastCall(fetchMock).init.body as string).version).toBe(expected);
+  }
+});
+
+test('rejects invalid JS flags and limits before any FHIR request', async () => {
+  const fetchMock = createMockFetch();
+  const { fhir } = new OMOPHub('oh_test', { fetch: fetchMock });
+  const coding = { system: SNOMED_SYSTEM, code: DIABETES_CODE };
+  const invalid = 'false' as unknown as boolean;
+  for (const result of [
+    await fhir.resolve({ ...coding, includeQuality: invalid }),
+    await fhir.resolveBatch([coding], { includeRecommendations: invalid }),
+    await fhir.resolveCodeableConcept([{ ...coding, userSelected: invalid }]),
+    await fhir.resolveCodeableConcept([coding], { recommendationsLimit: 2.9 }),
+  ])
+    expect(result.error?.name).toBe('validation_error');
+  expect(fetchMock).not.toHaveBeenCalled();
+});
