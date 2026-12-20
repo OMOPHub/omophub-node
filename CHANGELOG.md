@@ -4,10 +4,12 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-20
+
 ### Fixed
 
-- A flat system or vocabulary override no longer inherits a different source's nested Coding version. Explicit versions still take precedence.
-- FHIR resolvers reject invalid boolean flags and recommendation limits before sending a request.
+- Supplying a missing coding system preserves the nested edition. Changing the source system or vocabulary clears a stale edition. An explicit `version` still takes precedence.
+- FHIR resolvers now validate JavaScript inputs before sending a request. Pass native booleans for flags and an integer from 1 to 20 for `recommendationsLimit`.
 
 ### Added
 
@@ -194,7 +196,8 @@ Standalone: omophubFhirUrl, getApiKey, setApiKey, hasApiKey
 ```
 
 <!-- Reference-style version links. -->
-[Unreleased]: https://github.com/OMOPHub/omophub-node/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/OMOPHub/omophub-node/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/OMOPHub/omophub-node/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/OMOPHub/omophub-node/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/OMOPHub/omophub-node/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/OMOPHub/omophub-node/compare/v1.1.0...v1.1.1
