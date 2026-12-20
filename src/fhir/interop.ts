@@ -37,6 +37,7 @@ export function fhirConceptMapReference(
   if (refs.length !== 1) return undefined;
   const ref = refs[0]?.valueUri ?? refs[0]?.valueCanonical;
   if (typeof ref !== 'string') return undefined;
+  if (/^#[^|#\s]+$/.test(ref)) return { url: ref };
   const parsed = /^([^|#\s]+)(?:\|([^|#\s]+))?(#[^|#\s]+)?$/.exec(ref);
   if (!parsed) return undefined;
   const [, base, version, fragment = ''] = parsed;

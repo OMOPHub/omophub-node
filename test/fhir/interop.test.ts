@@ -43,6 +43,12 @@ test('reads legacy and versioned match parts without using Coding.version as the
     ).toEqual({ url, version: '20240830' });
   }
   expect(fhirConceptMapReference({ part: [coding] })).toBeUndefined();
+  expect(
+    fhirConceptMapReference({ part: [{ name: 'originMap', valueCanonical: '#map' }] }),
+  ).toEqual({ url: '#map' });
+  expect(
+    fhirConceptMapReference({ part: [{ name: 'originMap', valueCanonical: '#' }] }),
+  ).toBeUndefined();
   expect(fhirConceptMapReference(undefined)).toBeUndefined();
   expect(
     fhirConceptMapReference({ part: [{ name: 'source', valueUri: `${url}|a|b` }] }),
