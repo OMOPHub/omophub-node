@@ -13,6 +13,27 @@ import type { ResolveBatchOptions } from './interfaces/resolve-batch-options.js'
 import type { ResolveCodeableConceptOptions } from './interfaces/resolve-codeable-concept-options.js';
 import type { ResolveOptions } from './interfaces/resolve-options.js';
 
+// JavaScript callers can bypass the static option types.
+function validateResolverOptions(options: ResolveOptions, codings: Coding[]): string | undefined {
+  for (const key of ['includeRecommendations', 'includeQuality'] as const) {
+    if (options[key] !== undefined && typeof options[key] !== 'boolean') {
+      return `${key} must be a boolean.`;
+    }
+  }
+  if (
+    codings.some(
+      (coding) => coding?.userSelected !== undefined && typeof coding.userSelected !== 'boolean',
+    )
+  ) {
+    return 'userSelected must be a boolean.';
+  }
+  const limit = options.recommendationsLimit;
+  if (limit !== undefined && (!Number.isInteger(limit) || limit < 1 || limit > 20)) {
+    return 'recommendationsLimit must be an integer from 1 to 20.';
+  }
+  return undefined;
+}
+
 export class Fhir {
   constructor(private readonly client: OMOPHub) {}
 
@@ -68,6 +89,21 @@ export class Fhir {
     // Merge order: coding first, flat overrides — lets callers spread a
     // FHIR object and then patch specific fields.
     const merged = coding ? { ...coding, ...stripUndefined(flatFields) } : flatFields;
+    // Completing a coding with no source preserves its edition. A new
+    // vocabulary pin takes precedence over an existing system on the server.
+    if (coding && options.version === undefined) {
+      const changedSystem =
+        coding.system !== undefined &&
+        options.system !== undefined &&
+        options.system !== coding.system;
+      const changedVocabulary =
+        options.vocabularyId !== undefined &&
+        (coding.vocabularyId !== undefined || coding.system !== undefined) &&
+        options.vocabularyId !== coding.vocabularyId;
+      if (changedSystem || changedVocabulary) delete merged.version;
+    }
+    const error = validateResolverOptions(options, coding ? [coding] : []);
+    if (error) return syntheticError<FhirResolveResult>('validation_error', error);
     const body = toSnakeCaseKeys(merged);
     return this.client.post<FhirResolveResult>('/fhir/resolve', body, {
       signal,
@@ -93,6 +129,8 @@ export class Fhir {
       );
     }
     const { signal, headers, query, idempotencyKey, ...rest } = options;
+    const error = validateResolverOptions(options, codings);
+    if (error) return syntheticError<FhirBatchResult>('validation_error', error);
     const body = toSnakeCaseKeys({ codings, ...rest });
     return this.client.post<FhirBatchResult>('/fhir/resolve/batch', body, {
       signal,
@@ -112,13 +150,19 @@ export class Fhir {
     coding: Coding[],
     options: ResolveCodeableConceptOptions & PostOptions = {},
   ): Promise<OMOPHubResponse<FhirCodeableConceptResult>> {
-    if (!Array.isArray(coding) || coding.length < 1 || coding.length > 20) {
+    if (
+      !Array.isArray(coding) ||
+      (coding.length < 1 && !options.text?.trim()) ||
+      coding.length > 20
+    ) {
       return syntheticError<FhirCodeableConceptResult>(
         'validation_error',
-        '`coding` must be an array of 1–20 entries.',
+        '`coding` must be an array of 1–20 entries, or empty with text.',
       );
     }
     const { signal, headers, query, idempotencyKey, ...rest } = options;
+    const error = validateResolverOptions(options, coding);
+    if (error) return syntheticError<FhirCodeableConceptResult>('validation_error', error);
     const body = toSnakeCaseKeys({ coding, ...rest });
     return this.client.post<FhirCodeableConceptResult>('/fhir/resolve/codeable-concept', body, {
       signal,

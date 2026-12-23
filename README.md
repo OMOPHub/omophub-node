@@ -79,6 +79,15 @@ const ancestors = await client.hierarchy.ancestors(201826, { maxLevels: 3 });
 
 ## FHIR-to-OMOP Resolution
 
+Use `vocabVersion` on the client to set the default OMOP release. Pass
+`vocabRelease` to any resolver method to override it for one call.
+The response exposes `meta.vocab_release`, `meta.omop_version` and `meta.fhir_id`.
+
+For example, `2024.2`, `20240830` and `omop-v20240830` select the same release.
+The SDK sends the client default in `X-Vocab-Release`. A source `Coding.version`
+must match the edition in that release. A mismatch can reject a whole batch.
+Omit the source version when it is unknown.
+
 Resolve FHIR coded values to OMOP standard concepts in one call:
 
 ```ts
@@ -176,6 +185,27 @@ omophubFhirUrl();      // → "https://fhir.omophub.com/fhir/r4"
 omophubFhirUrl('r5');  // → "https://fhir.omophub.com/fhir/r5"
 omophubFhirUrl('r4b'); // → "https://fhir.omophub.com/fhir/r4b"
 ```
+
+For raw `CodeSystem/$lookup` responses, find `display` by name and read
+`valueString`. Keep repeated `property` entries. For `vocabulary-id` and
+`invalid-reason`, read `valueString` with `valueCode` as a fallback for older
+servers. For `valid-start-date` and `valid-end-date`, read `valueDateTime`
+with `valueDate` as a fallback. For unified OMOP lookups, use the top-level
+`code`, `display` and `version` parameters. Server operators can enable
+`FHIR_OMOP_LOOKUP_PROFILE=clinical` at startup. Clients cannot select this
+profile. On that server an unfiltered response can omit `concept-id`,
+`concept-name` and nested coding versions. Request `property=*` for full
+detail.
+
+For raw FHIR responses, the SDK exports two helpers.
+
+- Pass one `ValueSet.expansion.contains` entry to `fhirExpansionProperties(entry)`
+  to read R4/R4B extensions and native R5 properties in the same format.
+- Pass one `ConceptMap/$translate` match parameter to `fhirConceptMapReference(match)`
+  to read the map URL and optional version from `source` or `originMap`.
+  An IG map version such as `2.0.0` is separate from the target coding's OMOP
+  release such as `20240830`. A missing or ambiguous map returns
+  `undefined`.
 
 **When to use which**: the Concept Resolver (`client.fhir.resolve`) gives you OMOP-enriched answers - standard concept ID, CDM target table, mapping quality. Use the FHIR server URL directly with a FHIR client when you need raw FHIR responses for FHIR-native tooling.
 

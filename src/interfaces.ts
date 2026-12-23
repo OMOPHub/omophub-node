@@ -41,6 +41,8 @@ export interface ResponseMeta {
   request_id?: string;
   timestamp?: string;
   vocab_release?: string;
+  omop_version?: string;
+  fhir_id?: string;
   pagination?: PaginationMeta;
 }
 

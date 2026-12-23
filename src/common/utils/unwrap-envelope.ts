@@ -39,6 +39,8 @@ function extractMeta(raw: unknown): ResponseMeta | null {
   if (typeof m.request_id === 'string') meta.request_id = m.request_id;
   if (typeof m.timestamp === 'string') meta.timestamp = m.timestamp;
   if (typeof m.vocab_release === 'string') meta.vocab_release = m.vocab_release;
+  if (typeof m.omop_version === 'string') meta.omop_version = m.omop_version;
+  if (typeof m.fhir_id === 'string') meta.fhir_id = m.fhir_id;
   if (m.pagination && typeof m.pagination === 'object') {
     meta.pagination = m.pagination as ResponseMeta['pagination'];
   }

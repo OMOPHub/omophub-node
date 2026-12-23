@@ -67,6 +67,7 @@ export type {
   ResolvedConcept,
   ResolveOptions,
 } from './fhir/interfaces/index.js';
+export { fhirConceptMapReference, fhirExpansionProperties } from './fhir/interop.js';
 export type {
   Ancestor,
   AncestorsOptions,

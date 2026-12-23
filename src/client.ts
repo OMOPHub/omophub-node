@@ -38,7 +38,7 @@ export interface OMOPHubOptions {
    * network errors) — see `isRetryableStatus`. Default 3. Set to 0 to disable.
    */
   maxRetries?: number;
-  /** Pin a vocabulary version via the `X-Vocab-Version` header on every request. */
+  /** Default vocabulary release sent via the `X-Vocab-Release` header. */
   vocabVersion?: string;
   /** Override the SDK user-agent string. */
   userAgent?: string;
@@ -97,7 +97,6 @@ export class OMOPHub {
       'Content-Type': 'application/json',
       Accept: 'application/json',
     });
-    if (this.vocabVersion) this.#headers.set('X-Vocab-Version', this.vocabVersion);
 
     const fetchImpl = options.fetch ?? globalThis.fetch;
     this.#fetch = fetchImpl.bind(globalThis);
@@ -164,6 +163,22 @@ export class OMOPHub {
     const query = buildQuery(options.query);
     const url = `${this.baseUrl}${appendQuery(path, query)}`;
     const headers = mergeHeaders(this.#headers, options.headers);
+    // The API prioritizes the header over query selectors. Apply the client
+    // default only when the caller has not selected a release for this call.
+    if (
+      this.vocabVersion &&
+      !headers.has('X-Vocab-Release') &&
+      !new URL(url).searchParams.has('vocab_release') &&
+      !(
+        path.startsWith('/fhir/resolve') &&
+        body &&
+        typeof body === 'object' &&
+        'vocab_release' in body &&
+        body.vocab_release != null
+      )
+    ) {
+      headers.set('X-Vocab-Release', this.vocabVersion);
+    }
 
     let attempt = 0;
     while (true) {
