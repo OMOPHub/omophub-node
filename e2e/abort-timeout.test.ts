@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { OMOPHub } from '../src/index.js';
-import { e2eEnabled, softThrottle } from './_helpers.js';
+import { e2eEnabled, waitForRequestSlot } from './_helpers.js';
 
 const runOrSkip = e2eEnabled ? test : test.skip;
 
@@ -23,6 +23,7 @@ describe('e2e: AbortSignal + timeout', () => {
   });
 
   runOrSkip('signal aborted mid-flight re-throws AbortError', async () => {
+    await waitForRequestSlot();
     const controller = new AbortController();
     setTimeout(() => controller.abort(new DOMException('mid-flight', 'AbortError')), 5);
 
@@ -44,7 +45,7 @@ describe('e2e: AbortSignal + timeout', () => {
   });
 
   runOrSkip('very short timeoutMs returns timeout_error, does not throw', async () => {
-    await softThrottle();
+    await waitForRequestSlot();
     const client = new OMOPHub(API_KEY, {
       maxRetries: 0,
       timeoutMs: 1, // 1ms — the live API can't respond that fast
@@ -62,6 +63,7 @@ describe('e2e: AbortSignal + timeout', () => {
   runOrSkip('caller signal aborts during retry sleep also re-throws AbortError', async () => {
     // Trigger by hitting a 503-ish endpoint that retries, but abort during
     // the backoff. We approximate this with a short timeoutMs + max retries.
+    await waitForRequestSlot();
     const controller = new AbortController();
     setTimeout(() => controller.abort(new DOMException('during-retry', 'AbortError')), 20);
 

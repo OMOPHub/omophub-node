@@ -107,7 +107,9 @@ npx vitest run test/concepts/concepts.test.ts
 npx vitest run -t "bulk"
 ```
 
-Unit tests live in `test/` and use `vitest` with `vi.fn()`-based mock fetches - no external mock libraries. Integration tests live in `e2e/` and exercise the SDK against `api.omophub.com/v1`; they tolerate rate limits and known slow paths via the helpers in `e2e/_helpers.ts`.
+Unit tests live in `test/` and use Vitest's `vi.fn()` to mock fetch.
+
+Integration tests in `e2e/` run against `api.omophub.com/v1`. The shared test key allows 40 requests per rolling minute. Use `e2eClient()` or `e2eClientNoRetry()` from `e2e/_helpers.ts` to space HTTP attempts at least 1.75 seconds apart, including retries and pagination. If a test needs its own client, call `await waitForRequestSlot()` before starting any request timers. Keep the suite sequential across files.
 
 ### Code Style
 

@@ -1,11 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { e2eClient, e2eClientNoRetry, e2eEnabled, softThrottle } from './_helpers.js';
+import { e2eClient, e2eClientNoRetry, e2eEnabled } from './_helpers.js';
 
 const runOrSkip = e2eEnabled ? test : test.skip;
 
 describe('e2e: client.domains.list', () => {
   runOrSkip('returns the OMOP domain catalog wrapped under .domains', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.domains.list();
     expect(error).toBeNull();
@@ -16,7 +15,6 @@ describe('e2e: client.domains.list', () => {
   });
 
   runOrSkip('includeStats returns per-domain stats when requested', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.domains.list({ includeStats: true });
     expect(error).toBeNull();
@@ -26,7 +24,6 @@ describe('e2e: client.domains.list', () => {
 
 describe('e2e: client.domains.concepts', () => {
   runOrSkip('Condition returns paginated standard concepts', async () => {
-    await softThrottle();
     // standardOnly+Condition is a heavy server query; no-retry client
     // keeps us inside the test timeout. Tolerate structured timeout.
     const client = e2eClientNoRetry();
@@ -47,7 +44,6 @@ describe('e2e: client.domains.concepts', () => {
   });
 
   runOrSkip('Drug + vocabularyIds=["RxNorm"] narrows to RxNorm only', async () => {
-    await softThrottle();
     const client = e2eClientNoRetry();
     const { data, error } = await client.domains.concepts('Drug', {
       vocabularyIds: ['RxNorm'],
@@ -63,7 +59,6 @@ describe('e2e: client.domains.concepts', () => {
   });
 
   runOrSkip('Measurement domain returns concepts', async () => {
-    await softThrottle();
     const client = e2eClientNoRetry();
     const { data, error } = await client.domains.concepts('Measurement', { pageSize: 5 });
     if (error) {
@@ -74,14 +69,12 @@ describe('e2e: client.domains.concepts', () => {
   });
 
   runOrSkip('cross-method: domains.concepts and search by domain agree on schema', async () => {
-    await softThrottle();
     const client = e2eClient();
     const direct = await client.domains.concepts('Condition', {
       vocabularyIds: ['SNOMED'],
       pageSize: 5,
       standardOnly: true,
     });
-    await softThrottle();
     const viaSearch = await client.search.basic('diabetes', {
       vocabularyIds: ['SNOMED'],
       domainIds: ['Condition'],
