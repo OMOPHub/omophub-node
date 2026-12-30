@@ -1,17 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import {
-  E2E_CONCEPT_IDS,
-  e2eClient,
-  e2eClientNoRetry,
-  e2eEnabled,
-  softThrottle,
-} from './_helpers.js';
+import { E2E_CONCEPT_IDS, e2eClient, e2eClientNoRetry, e2eEnabled } from './_helpers.js';
 
 const runOrSkip = e2eEnabled ? test : test.skip;
 
 describe('e2e: client.concepts.get', () => {
   runOrSkip('returns the Type 2 diabetes mellitus row by ID', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.concepts.get(E2E_CONCEPT_IDS.diabetes);
     expect(error).toBeNull();
@@ -24,7 +17,6 @@ describe('e2e: client.concepts.get', () => {
   });
 
   runOrSkip('includeSynonyms returns synonyms array', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.concepts.get(E2E_CONCEPT_IDS.diabetes, {
       includeSynonyms: true,
@@ -34,7 +26,6 @@ describe('e2e: client.concepts.get', () => {
   });
 
   runOrSkip('includeRelationships returns a { parents, children } object', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.concepts.get(E2E_CONCEPT_IDS.diabetes, {
       includeRelationships: true,
@@ -47,11 +38,9 @@ describe('e2e: client.concepts.get', () => {
   });
 
   runOrSkip('all four known fixture concepts resolve and stay typed', async () => {
-    await softThrottle();
     const client = e2eClient();
     for (const conceptId of Object.values(E2E_CONCEPT_IDS)) {
       const { data, error } = await client.concepts.get(conceptId);
-      await softThrottle();
       expect(error).toBeNull();
       expect(data?.concept_id).toBe(conceptId);
       expect(typeof data?.concept_name).toBe('string');
@@ -62,7 +51,6 @@ describe('e2e: client.concepts.get', () => {
     // We can't easily verify the URL hit the live API; instead confirm
     // either a successful resolution OR a structured error (NOT a
     // network exception).
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.concepts.get(E2E_CONCEPT_IDS.diabetes, {
       vocabRelease: '2025.1',
@@ -79,7 +67,6 @@ describe('e2e: client.concepts.get', () => {
 
 describe('e2e: client.concepts.getByCode', () => {
   runOrSkip('SNOMED 44054006 → Type 2 diabetes', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.concepts.getByCode('SNOMED', '44054006');
     expect(error).toBeNull();
@@ -87,10 +74,8 @@ describe('e2e: client.concepts.getByCode', () => {
   });
 
   runOrSkip('round-trip consistency: get(id) and getByCode(vocab, code) match', async () => {
-    await softThrottle();
     const client = e2eClient();
     const byId = await client.concepts.get(E2E_CONCEPT_IDS.diabetes);
-    await softThrottle();
     const byCode = await client.concepts.getByCode(
       byId.data?.vocabulary_id ?? 'SNOMED',
       byId.data?.concept_code ?? '44054006',
@@ -104,7 +89,6 @@ describe('e2e: client.concepts.getByCode', () => {
   runOrSkip(
     'includeRelationships flag flows through and returns { parents, children }',
     async () => {
-      await softThrottle();
       // Slow server path: getByCode + includeRelationships can take >25s.
       // No-retry client to stay inside the 60s test timeout; tolerate
       // structured timeout as a valid outcome.
@@ -124,7 +108,6 @@ describe('e2e: client.concepts.getByCode', () => {
 
 describe('e2e: client.concepts.batch', () => {
   runOrSkip('returns concepts for multiple IDs', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.concepts.batch({
       conceptIds: [E2E_CONCEPT_IDS.diabetes, E2E_CONCEPT_IDS.hypertension],
@@ -135,7 +118,6 @@ describe('e2e: client.concepts.batch', () => {
   });
 
   runOrSkip('single-id batch is a valid request (length=1, the minimum)', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.concepts.batch({
       conceptIds: [E2E_CONCEPT_IDS.diabetes],
@@ -145,7 +127,6 @@ describe('e2e: client.concepts.batch', () => {
   });
 
   runOrSkip('all four known fixtures returned as a batch', async () => {
-    await softThrottle();
     const client = e2eClient();
     const ids = Object.values(E2E_CONCEPT_IDS);
     const { data, error } = await client.concepts.batch({ conceptIds: ids });
@@ -163,7 +144,6 @@ describe('e2e: client.concepts.batch', () => {
   });
 
   runOrSkip('batch with one unknown ID either omits or reports it in failed_concepts', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.concepts.batch({
       conceptIds: [E2E_CONCEPT_IDS.diabetes, 999_999_999],
@@ -192,7 +172,6 @@ describe('e2e: client.concepts.batch', () => {
 
 describe('e2e: client.concepts.suggest', () => {
   runOrSkip('returns concept-summary entries for a query prefix', async () => {
-    await softThrottle();
     // Slow on first-cache-miss; no-retry client to stay inside test budget.
     const client = e2eClientNoRetry();
     const { data, error } = await client.concepts.suggest('diab', {
@@ -209,7 +188,6 @@ describe('e2e: client.concepts.suggest', () => {
 
 describe('e2e: client.concepts.related + cross-method consistency', () => {
   runOrSkip('related returns a bare array of related concepts', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.concepts.related(E2E_CONCEPT_IDS.diabetes, {
       pageSize: 5,
@@ -226,7 +204,6 @@ describe('e2e: client.concepts.related + cross-method consistency', () => {
   runOrSkip(
     'concepts.relationships and relationships.get produce identical wire results',
     async () => {
-      await softThrottle();
       const client = e2eClientNoRetry();
       const a = await client.concepts.relationships(E2E_CONCEPT_IDS.diabetes, {
         pageSize: 5,
@@ -234,7 +211,6 @@ describe('e2e: client.concepts.related + cross-method consistency', () => {
       });
       const transient = ['timeout_error', 'connection_error', 'rate_limit_exceeded'];
       if (a.error && transient.includes(a.error.name)) return;
-      await softThrottle();
       const b = await client.relationships.get(E2E_CONCEPT_IDS.diabetes, {
         pageSize: 5,
         vocabularyIds: ['SNOMED'],
@@ -249,7 +225,6 @@ describe('e2e: client.concepts.related + cross-method consistency', () => {
 
 describe('e2e: client.concepts.recommended', () => {
   runOrSkip('returns recommendations keyed by source concept ID (as string)', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.concepts.recommended({
       conceptIds: [E2E_CONCEPT_IDS.diabetes],

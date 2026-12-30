@@ -1,12 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { omophubFhirUrl } from '../src/index.js';
-import { E2E_CONCEPT_IDS, e2eClient, e2eEnabled, softThrottle } from './_helpers.js';
+import { E2E_CONCEPT_IDS, e2eClient, e2eEnabled } from './_helpers.js';
 
 const runOrSkip = e2eEnabled ? test : test.skip;
 
 describe('e2e: client.fhir.resolve', () => {
   runOrSkip('SNOMED 44054006 → Type 2 diabetes (direct mapping)', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.fhir.resolve({
       system: 'http://snomed.info/sct',
@@ -20,7 +19,6 @@ describe('e2e: client.fhir.resolve', () => {
   });
 
   runOrSkip('ICD10CM E11.9 → SNOMED (maps-to traversal)', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.fhir.resolve({
       system: 'http://hl7.org/fhir/sid/icd-10-cm',
@@ -32,13 +30,11 @@ describe('e2e: client.fhir.resolve', () => {
   });
 
   runOrSkip('nested coding-object form is equivalent to flat form', async () => {
-    await softThrottle();
     const client = e2eClient();
     const flat = await client.fhir.resolve({
       system: 'http://snomed.info/sct',
       code: '44054006',
     });
-    await softThrottle();
     const nested = await client.fhir.resolve({
       coding: { system: 'http://snomed.info/sct', code: '44054006' },
     });
@@ -50,7 +46,6 @@ describe('e2e: client.fhir.resolve', () => {
   });
 
   runOrSkip('vocabularyId shortcut bypasses URI lookup', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.fhir.resolve({
       vocabularyId: 'ICD10CM',
@@ -61,7 +56,6 @@ describe('e2e: client.fhir.resolve', () => {
   });
 
   runOrSkip('includeRecommendations populates the recommendations array', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.fhir.resolve({
       system: 'http://snomed.info/sct',
@@ -74,7 +68,6 @@ describe('e2e: client.fhir.resolve', () => {
   });
 
   runOrSkip('includeQuality populates mapping_quality (string bucket)', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.fhir.resolve({
       system: 'http://snomed.info/sct',
@@ -106,7 +99,6 @@ describe('e2e: client.fhir.resolve', () => {
 
 describe('e2e: client.fhir.resolveBatch', () => {
   runOrSkip('2-coding batch reports total/resolved/failed', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.fhir.resolveBatch(
       [
@@ -123,7 +115,6 @@ describe('e2e: client.fhir.resolveBatch', () => {
   });
 
   runOrSkip('single-coding batch (minimum) is valid', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.fhir.resolveBatch([
       { system: 'http://snomed.info/sct', code: '44054006' },
@@ -153,7 +144,6 @@ describe('e2e: client.fhir.resolveBatch', () => {
 
 describe('e2e: client.fhir.resolveCodeableConcept', () => {
   runOrSkip('picks the best match across multiple codings', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.fhir.resolveCodeableConcept(
       [

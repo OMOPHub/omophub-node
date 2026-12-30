@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { OMOPHub, OMOPHubError } from '../src/index.js';
-import { e2eEnabled, softThrottle } from './_helpers.js';
+import { e2eEnabled, pacedFetch } from './_helpers.js';
 
 const runOrSkip = e2eEnabled ? test : test.skip;
 
@@ -16,8 +16,8 @@ describe('e2e: auth', () => {
   });
 
   runOrSkip('an obviously bad API key gets invalid_api_key from the live API', async () => {
-    await softThrottle();
     const client = new OMOPHub('oh_invalid_definitely_not_a_real_key_xxx', {
+      fetch: pacedFetch,
       maxRetries: 0,
     });
     const { data, error } = await client.vocabularies.list({ pageSize: 1 });
@@ -38,8 +38,7 @@ describe('e2e: auth', () => {
   });
 
   runOrSkip('whitespace-only key passes the constructor but server rejects it', async () => {
-    await softThrottle();
-    const client = new OMOPHub('   ', { maxRetries: 0 });
+    const client = new OMOPHub('   ', { fetch: pacedFetch, maxRetries: 0 });
     const { error } = await client.vocabularies.list({ pageSize: 1 });
     expect(error).not.toBeNull();
     expect([401, 403]).toContain(error?.statusCode);
