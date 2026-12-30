@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { OMOPHubIteratorError } from '../src/index.js';
-import { e2eClient, e2eEnabled, waitForRequestSlot } from './_helpers.js';
+import { e2eClient, e2eEnabled, pacedFetch } from './_helpers.js';
 
 const runOrSkip = e2eEnabled ? test : test.skip;
 
@@ -75,8 +75,10 @@ describe('e2e: pagination behaviour', () => {
     // we verify the error-class wiring via a deliberately bad client (no
     // retries + invalid key) and confirm the iterator throws on FIRST page
     const { OMOPHub } = await import('../src/index.js');
-    await waitForRequestSlot();
-    const badClient = new OMOPHub('oh_definitely_bad_key_xxx', { maxRetries: 0 });
+    const badClient = new OMOPHub('oh_definitely_bad_key_xxx', {
+      fetch: pacedFetch,
+      maxRetries: 0,
+    });
     let caught: unknown;
     try {
       for await (const _ of badClient.search.basicIter('diabetes', {
@@ -93,8 +95,10 @@ describe('e2e: pagination behaviour', () => {
 
   runOrSkip('basicAll surfaces partial result + errors when a page fails', async () => {
     const { OMOPHub } = await import('../src/index.js');
-    await waitForRequestSlot();
-    const badClient = new OMOPHub('oh_definitely_bad_key_xxx', { maxRetries: 0 });
+    const badClient = new OMOPHub('oh_definitely_bad_key_xxx', {
+      fetch: pacedFetch,
+      maxRetries: 0,
+    });
     const result = await badClient.search.basicAll('diabetes', {
       pageSize: 5,
       maxPages: 2,

@@ -54,21 +54,34 @@ export function e2eClientNoRetry(): OMOPHub {
   });
 }
 
-// The shared test key allows 40 requests per rolling minute. Leave headroom
-// and wait for the first slot in each file too: Vitest isolates file globals.
-const REQUEST_GAP_MS = 1_750;
-let nextSlot = Date.now() + REQUEST_GAP_MS;
+// Live routes have returned limits of 24 and 40 per minute. Allow at most
+// 22 attempts per minute, including retries. Vitest runs files sequentially.
+// A fresh worker waits before its first request, and independent imports
+// in the same worker reserve slots on the same clock.
+const REQUEST_GAP_MS = 2_750;
+const NEXT_SLOT = Symbol.for('omophub-node:e2e:next-slot');
+const clock = globalThis as typeof globalThis & { [NEXT_SLOT]?: number };
 
-export async function waitForRequestSlot(signal?: AbortSignal): Promise<void> {
+async function waitForRequestSlot(signal?: AbortSignal): Promise<void> {
   const now = Date.now();
-  const slot = Math.max(now, nextSlot);
-  nextSlot = slot + REQUEST_GAP_MS;
+  const slot = Math.max(now, clock[NEXT_SLOT] ?? now + REQUEST_GAP_MS);
+  clock[NEXT_SLOT] = slot + REQUEST_GAP_MS;
   if (slot > now) await sleep(slot - now, signal);
 }
 
-// Pace actual HTTP attempts, including pagination and SDK retries. Keep
-// response handling and retry decisions in the SDK.
-const pacedFetch: typeof fetch = async (input, init) => {
+export const pacedFetch: typeof fetch = async (input, init) => {
   await waitForRequestSlot(init?.signal ?? undefined);
   return globalThis.fetch(input, init);
 };
+
+// Reserve the first attempt before starting a short timeout or abort timer.
+// Any subsequent attempt on this client still goes through the shared queue.
+export async function fetchForTimingProbe(): Promise<typeof fetch> {
+  await waitForRequestSlot();
+  let first = true;
+  return (input, init) => {
+    if (!first) return pacedFetch(input, init);
+    first = false;
+    return globalThis.fetch(input, init);
+  };
+}

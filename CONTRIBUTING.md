@@ -109,7 +109,9 @@ npx vitest run -t "bulk"
 
 Unit tests live in `test/` and use Vitest's `vi.fn()` to mock fetch.
 
-Integration tests in `e2e/` run against `api.omophub.com/v1`. The shared test key allows 40 requests per rolling minute. Use `e2eClient()` or `e2eClientNoRetry()` from `e2e/_helpers.ts` to space HTTP attempts at least 1.75 seconds apart, including retries and pagination. If a test needs its own client, call `await waitForRequestSlot()` before starting any request timers. Keep the suite sequential across files.
+Integration tests in `e2e/` run against `api.omophub.com/v1`. Some routes limit the shared test key to 24 requests per minute. Use `e2eClient()` or `e2eClientNoRetry()` from `e2e/_helpers.ts` to space attempts 2.75 seconds apart, including retries and pagination. Keep test files sequential.
+
+For custom clients, pass `fetch: pacedFetch`. For short timeout or abort tests, call `const fetch = await fetchForTimingProbe()` immediately before starting the timer and pass that fetch function to the client. This reserves the first request before the timer starts and paces later attempts automatically.
 
 ### Code Style
 
