@@ -152,7 +152,7 @@ omophub-node/
 │   ├── index.ts              # Public API exports
 │   ├── client.ts             # OMOPHub client + HTTP dispatch + retry
 │   ├── errors.ts             # OMOPHubError, OMOPHubIteratorError, error codes
-│   ├── version.ts            # SDK version (auto-bumped)
+│   ├── version.ts            # SDK version (matches package.json)
 │   ├── interfaces.ts         # Shared request/response/option types
 │   ├── auth/                 # API key env helpers
 │   ├── common/               # syntheticError, pagination, toSnakeCaseKeys, …
@@ -212,9 +212,11 @@ test: add integration tests for batch concept lookup
 
 ## Release Process
 
-Releases are cut by maintainers via GitHub Releases - **do not bump the version in `package.json` in your PR**. The publish workflow (`.github/workflows/publish.yml`) runs on release-published, publishes to npm with provenance attestation, and tags the registry version.
+For feature and bug-fix PRs, leave the package version unchanged and describe user-visible changes under `## [Unreleased]` in `CHANGELOG.md`.
 
-For each PR, add a bullet under `## [Unreleased]` in `CHANGELOG.md` describing the user-visible change.
+Maintainers prepare a release PR before tagging. Update `package.json`, the package version in `package-lock.json`, and `src/version.ts` together so the npm package and SDK User-Agent agree. Move the unreleased entries into a dated version section and update the comparison links.
+
+After merging the release PR, maintainers publish a GitHub Release with a matching `vX.Y.Z` tag. The [publish workflow](.github/workflows/publish.yml) builds and tests the tagged commit, then publishes its existing package version to npm with provenance.
 
 ## Questions?
 
