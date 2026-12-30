@@ -35,6 +35,10 @@ jobs:
           slug: OMOPHub/omophub-node
 
   integration:
+    # Pushes to main and develop use the same live API key.
+    concurrency:
+      group: node-sdk-live-api
+      queue: max
     # Only run on push or manual dispatch *and* only on main/develop.
     # The branch check is load-bearing for `workflow_dispatch`: the
     # Actions UI lets you pick any ref, so without it a collaborator

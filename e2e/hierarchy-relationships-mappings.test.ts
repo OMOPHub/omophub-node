@@ -1,17 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import {
-  E2E_CONCEPT_IDS,
-  e2eClient,
-  e2eClientNoRetry,
-  e2eEnabled,
-  softThrottle,
-} from './_helpers.js';
+import { E2E_CONCEPT_IDS, e2eClient, e2eClientNoRetry, e2eEnabled } from './_helpers.js';
 
 const runOrSkip = e2eEnabled ? test : test.skip;
 
 describe('e2e: client.hierarchy.get', () => {
   runOrSkip('format="flat" returns concepts + paths arrays', async () => {
-    await softThrottle();
     // Hierarchy traversal is one of the heaviest server queries; use the
     // no-retry client to stay inside the test timeout.
     const client = e2eClientNoRetry();
@@ -28,7 +21,6 @@ describe('e2e: client.hierarchy.get', () => {
   });
 
   runOrSkip('format="graph" returns nodes + edges arrays', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.hierarchy.get(E2E_CONCEPT_IDS.diabetes, {
       format: 'graph',
@@ -39,7 +31,6 @@ describe('e2e: client.hierarchy.get', () => {
   });
 
   runOrSkip('maxLevels above the server cap returns a structured validation_error', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.hierarchy.get(E2E_CONCEPT_IDS.diabetes, {
       maxLevels: 50, // exceeds the server cap of 20
@@ -58,7 +49,6 @@ describe('e2e: client.hierarchy.get', () => {
 
 describe('e2e: client.hierarchy.ancestors', () => {
   runOrSkip('returns ancestors of diabetes filtered by vocabulary', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.hierarchy.ancestors(E2E_CONCEPT_IDS.diabetes, {
       vocabularyIds: ['SNOMED'],
@@ -69,7 +59,6 @@ describe('e2e: client.hierarchy.ancestors', () => {
   });
 
   runOrSkip('includeDistance flag is accepted and ancestors are typed correctly', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.hierarchy.ancestors(E2E_CONCEPT_IDS.diabetes, {
       vocabularyIds: ['SNOMED'],
@@ -91,7 +80,6 @@ describe('e2e: client.hierarchy.ancestors', () => {
 
 describe('e2e: client.hierarchy.descendants', () => {
   runOrSkip('returns descendants with maxLevels filter', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.hierarchy.descendants(E2E_CONCEPT_IDS.diabetes, {
       maxLevels: 2,
@@ -102,7 +90,6 @@ describe('e2e: client.hierarchy.descendants', () => {
   });
 
   runOrSkip('domainIds filter restricts descendants to a domain', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.hierarchy.descendants(E2E_CONCEPT_IDS.diabetes, {
       maxLevels: 2,
@@ -118,7 +105,6 @@ describe('e2e: client.hierarchy.descendants', () => {
 
 describe('e2e: client.relationships', () => {
   runOrSkip('types() returns the relationship-type catalog', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.relationships.types({ pageSize: 50 });
     expect(error).toBeNull();
@@ -129,13 +115,11 @@ describe('e2e: client.relationships', () => {
   runOrSkip(
     'get(diabetes) and concepts.relationships(diabetes) hit the same endpoint with matching counts',
     async () => {
-      await softThrottle();
       const client = e2eClient();
       const a = await client.relationships.get(E2E_CONCEPT_IDS.diabetes, {
         pageSize: 10,
         vocabularyIds: ['SNOMED'],
       });
-      await softThrottle();
       const b = await client.concepts.relationships(E2E_CONCEPT_IDS.diabetes, {
         pageSize: 10,
         vocabularyIds: ['SNOMED'],
@@ -147,14 +131,12 @@ describe('e2e: client.relationships', () => {
   );
 
   runOrSkip('includeReverse adds reverse relationships', async () => {
-    await softThrottle();
     const client = e2eClient();
     const without = await client.relationships.get(E2E_CONCEPT_IDS.diabetes, {
       pageSize: 5,
       vocabularyIds: ['SNOMED'],
       includeReverse: false,
     });
-    await softThrottle();
     const withReverse = await client.relationships.get(E2E_CONCEPT_IDS.diabetes, {
       pageSize: 5,
       vocabularyIds: ['SNOMED'],
@@ -171,7 +153,6 @@ describe('e2e: client.relationships', () => {
 
 describe('e2e: client.mappings.get', () => {
   runOrSkip('returns mappings for diabetes', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.mappings.get(E2E_CONCEPT_IDS.diabetes);
     expect(error).toBeNull();
@@ -179,7 +160,6 @@ describe('e2e: client.mappings.get', () => {
   });
 
   runOrSkip('targetVocabulary filter narrows results', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.mappings.get(E2E_CONCEPT_IDS.diabetes, {
       targetVocabulary: 'ICD10CM',
@@ -193,7 +173,6 @@ describe('e2e: client.mappings.get', () => {
 
 describe('e2e: client.mappings.map', () => {
   runOrSkip('SNOMED ← ICD10CM E11.9 (sourceCodes variant)', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.mappings.map({
       targetVocabulary: 'SNOMED',
@@ -204,7 +183,6 @@ describe('e2e: client.mappings.map', () => {
   });
 
   runOrSkip('ICD10CM ← OMOP concept IDs (sourceConcepts variant)', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.mappings.map({
       targetVocabulary: 'ICD10CM',
@@ -215,7 +193,6 @@ describe('e2e: client.mappings.map', () => {
   });
 
   runOrSkip('mappingType filter is accepted', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { error } = await client.mappings.map({
       targetVocabulary: 'SNOMED',

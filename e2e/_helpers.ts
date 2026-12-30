@@ -1,3 +1,4 @@
+import { sleep } from '../src/common/utils/sleep.js';
 import { OMOPHub } from '../src/index.js';
 
 /**
@@ -29,6 +30,7 @@ export function e2eClient(): OMOPHub {
     throw new Error('e2eClient() called without OMOPHUB_API_KEY — guard with e2eEnabled.');
   }
   return new OMOPHub(API_KEY, {
+    fetch: pacedFetch,
     // Generous timeout: some live queries (semantic search, exactMatch)
     // can take 15–25 s before responding.
     timeoutMs: 45_000,
@@ -39,46 +41,47 @@ export function e2eClient(): OMOPHub {
 /**
  * Client variant for tests that EXPECT an error response (404, 400, etc.)
  * — disables retries so a known-bad call fails fast and stays inside the
- * 60 s test timeout. Used by `server-errors.test.ts` and similar.
+ * 90 s test timeout. Used by `server-errors.test.ts` and similar.
  */
 export function e2eClientNoRetry(): OMOPHub {
   if (!e2eEnabled) {
     throw new Error('e2eClientNoRetry() called without OMOPHUB_API_KEY.');
   }
   return new OMOPHub(API_KEY, {
+    fetch: pacedFetch,
     timeoutMs: 20_000,
     maxRetries: 0,
   });
 }
 
-/**
- * Brief per-suite throttle to avoid hot-spotting the API rate limiter
- * when the full e2e suite runs back-to-back. ~2 req/sec global ceiling.
- *
- * Two implementation notes:
- *
- * 1. **Cross-file state via `globalThis`** — vitest loads each test file
- *    in its own module context, so a plain `let lastRequestAt = 0` would
- *    reset at every file boundary, letting the first call in each of the
- *    11 e2e files fire with zero delay. We pin the timestamp on
- *    `globalThis` (a single shared object across module contexts) so the
- *    throttle is genuinely suite-wide.
- *
- * 2. **Reservation pattern** — each call advances `nextAllowedAt` to its
- *    target time *before* awaiting, so even concurrent calls (which the
- *    suite avoids today via `fileParallelism: false`, but might allow in
- *    the future) get queued slots ~500 ms apart rather than racing on a
- *    single shared timestamp.
- */
-const THROTTLE_MS = 500;
-const THROTTLE_KEY = Symbol.for('omophub-node:e2e:softThrottle:nextAllowedAt');
-type ThrottleHost = { [THROTTLE_KEY]?: number };
+// Live routes have returned limits of 24 and 40 per minute. Allow at most
+// 22 attempts per minute, including retries. Vitest runs files sequentially.
+// A fresh worker waits before its first request, and independent imports
+// in the same worker reserve slots on the same clock.
+const REQUEST_GAP_MS = 2_750;
+const NEXT_SLOT = Symbol.for('omophub-node:e2e:next-slot');
+const clock = globalThis as typeof globalThis & { [NEXT_SLOT]?: number };
 
-export async function softThrottle(): Promise<void> {
-  const host = globalThis as ThrottleHost;
+async function waitForRequestSlot(signal?: AbortSignal): Promise<void> {
   const now = Date.now();
-  const targetTime = Math.max(now, (host[THROTTLE_KEY] ?? 0) + THROTTLE_MS);
-  host[THROTTLE_KEY] = targetTime;
-  const wait = targetTime - now;
-  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  const slot = Math.max(now, clock[NEXT_SLOT] ?? now + REQUEST_GAP_MS);
+  clock[NEXT_SLOT] = slot + REQUEST_GAP_MS;
+  if (slot > now) await sleep(slot - now, signal);
+}
+
+export const pacedFetch: typeof fetch = async (input, init) => {
+  await waitForRequestSlot(init?.signal ?? undefined);
+  return globalThis.fetch(input, init);
+};
+
+// Reserve the first attempt before starting a short timeout or abort timer.
+// Any subsequent attempt on this client still goes through the shared queue.
+export async function fetchForTimingProbe(): Promise<typeof fetch> {
+  await waitForRequestSlot();
+  let first = true;
+  return (input, init) => {
+    if (!first) return pacedFetch(input, init);
+    first = false;
+    return globalThis.fetch(input, init);
+  };
 }

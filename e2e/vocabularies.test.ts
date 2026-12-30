@@ -1,11 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { E2E_CONCEPT_IDS, e2eClient, e2eEnabled, softThrottle } from './_helpers.js';
+import { E2E_CONCEPT_IDS, e2eClient, e2eEnabled } from './_helpers.js';
 
 const runOrSkip = e2eEnabled ? test : test.skip;
 
 describe('e2e: client.vocabularies', () => {
   runOrSkip('list() returns at least SNOMED', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error, headers, meta } = await client.vocabularies.list({ pageSize: 200 });
     // First test in the suite — server cold cache can spike latency.
@@ -19,7 +18,6 @@ describe('e2e: client.vocabularies', () => {
   });
 
   runOrSkip('list() exposes total_items, total_pages, has_next correctly', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { meta, error } = await client.vocabularies.list({ pageSize: 10 });
     expect(error).toBeNull();
@@ -36,7 +34,6 @@ describe('e2e: client.vocabularies', () => {
   });
 
   runOrSkip('list() accepts includeStats: true and rows carry audit timestamps', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.vocabularies.list({
       pageSize: 5,
@@ -55,7 +52,6 @@ describe('e2e: client.vocabularies', () => {
   });
 
   runOrSkip('get("SNOMED") returns vocabulary metadata', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.vocabularies.get('SNOMED');
     expect(error).toBeNull();
@@ -64,7 +60,6 @@ describe('e2e: client.vocabularies', () => {
   });
 
   runOrSkip('get("RxNorm") works for drug vocabulary', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.vocabularies.get('RxNorm');
     expect(error).toBeNull();
@@ -72,7 +67,6 @@ describe('e2e: client.vocabularies', () => {
   });
 
   runOrSkip('stats("SNOMED") returns concept counts', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.vocabularies.stats('SNOMED');
     expect(error).toBeNull();
@@ -82,7 +76,6 @@ describe('e2e: client.vocabularies', () => {
   });
 
   runOrSkip('domainStats("SNOMED", "Condition") returns a structured payload', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.vocabularies.domainStats('SNOMED', 'Condition');
     expect(error).toBeNull();
@@ -90,7 +83,6 @@ describe('e2e: client.vocabularies', () => {
   });
 
   runOrSkip('domains() returns the vocab-scoped domain catalog', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.vocabularies.domains();
     expect(error).toBeNull();
@@ -100,7 +92,6 @@ describe('e2e: client.vocabularies', () => {
   });
 
   runOrSkip('conceptClasses() returns a bare array of concept-class rows', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.vocabularies.conceptClasses();
     expect(error).toBeNull();
@@ -110,7 +101,6 @@ describe('e2e: client.vocabularies', () => {
   });
 
   runOrSkip('concepts(SNOMED) returns a bare array of concept rows', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error, meta } = await client.vocabularies.concepts('SNOMED', {
       pageSize: 5,
@@ -122,7 +112,6 @@ describe('e2e: client.vocabularies', () => {
   });
 
   runOrSkip('concepts(SNOMED, search="diabetes") narrows results', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.vocabularies.concepts('SNOMED', {
       search: 'diabetes',
@@ -136,7 +125,6 @@ describe('e2e: client.vocabularies', () => {
 
 describe('e2e: cross-SDK parity', () => {
   runOrSkip('known concept IDs resolve to expected names', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.concepts.get(E2E_CONCEPT_IDS.diabetes);
     expect(error).toBeNull();

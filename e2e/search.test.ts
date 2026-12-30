@@ -1,17 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import {
-  E2E_CONCEPT_IDS,
-  e2eClient,
-  e2eClientNoRetry,
-  e2eEnabled,
-  softThrottle,
-} from './_helpers.js';
+import { E2E_CONCEPT_IDS, e2eClient, e2eClientNoRetry, e2eEnabled } from './_helpers.js';
 
 const runOrSkip = e2eEnabled ? test : test.skip;
 
 describe('e2e: client.search.basic', () => {
   runOrSkip('returns a normalised SearchResult with concepts array', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.search.basic('diabetes', {
       vocabularyIds: ['SNOMED'],
@@ -24,7 +17,6 @@ describe('e2e: client.search.basic', () => {
   });
 
   runOrSkip('standardConcept: "S" returns only standard rows', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.search.basic('diabetes', {
       vocabularyIds: ['SNOMED'],
@@ -40,7 +32,6 @@ describe('e2e: client.search.basic', () => {
   });
 
   runOrSkip('exactMatch flag flows through to the wire', async () => {
-    await softThrottle();
     // Use a no-retry client — exactMatch=true triggers a slower server path
     // and full retries would push us past the test timeout. Either we get
     // an empty/non-empty success or a structured transient error. A 429
@@ -63,7 +54,6 @@ describe('e2e: client.search.basic', () => {
   });
 
   runOrSkip('basicIter walks at least one page', async () => {
-    await softThrottle();
     const client = e2eClient();
     const collected: number[] = [];
     for await (const c of client.search.basicIter('aspirin', {
@@ -77,7 +67,6 @@ describe('e2e: client.search.basic', () => {
   });
 
   runOrSkip('basicAll aggregates with maxPages cap', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, errors, pagesFetched } = await client.search.basicAll('diabetes', {
       vocabularyIds: ['SNOMED'],
@@ -93,7 +82,6 @@ describe('e2e: client.search.basic', () => {
 
 describe('e2e: client.search.advanced', () => {
   runOrSkip('hits POST /search/advanced and returns normalised concepts', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.search.advanced('diabetes type 2', {
       vocabularyIds: ['SNOMED'],
@@ -105,7 +93,6 @@ describe('e2e: client.search.advanced', () => {
   });
 
   runOrSkip('relationshipFilters use camelCase keys (server sees snake_case)', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { error } = await client.search.advanced('diabetes', {
       relationshipFilters: [{ relationshipId: 'Is a', targetConceptId: E2E_CONCEPT_IDS.diabetes }],
@@ -120,7 +107,6 @@ describe('e2e: client.search.advanced', () => {
 
 describe('e2e: client.search.autocomplete', () => {
   runOrSkip('returns suggestions wrapped under .suggestions', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.search.autocomplete('diab', { pageSize: 5 });
     expect(error).toBeNull();
@@ -134,7 +120,6 @@ describe('e2e: client.search.autocomplete', () => {
   });
 
   runOrSkip('echoes the query field with vocabulary filter applied', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.search.autocomplete('aspirin', {
       vocabularyIds: ['RxNorm'],
@@ -147,7 +132,6 @@ describe('e2e: client.search.autocomplete', () => {
 
 describe('e2e: client.search.semantic', () => {
   runOrSkip('returns normalised results array regardless of server shape', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.search.semantic('high blood sugar', {
       pageSize: 5,
@@ -157,7 +141,6 @@ describe('e2e: client.search.semantic', () => {
   });
 
   runOrSkip('similarity scores fall within [0, 1]', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.search.semantic('blood pressure', {
       threshold: 0.5,
@@ -171,7 +154,6 @@ describe('e2e: client.search.semantic', () => {
   });
 
   runOrSkip('semanticIter terminates cleanly and yields well-shaped items', async () => {
-    await softThrottle();
     const client = e2eClient();
     // The test asserts (1) iteration doesn't throw and (2) each yielded
     // item carries a numeric concept_id. Server may return zero results
@@ -187,7 +169,6 @@ describe('e2e: client.search.semantic', () => {
 
 describe('e2e: client.search.bulkBasic', () => {
   runOrSkip('returns a bare array, one entry per search_id', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.search.bulkBasic(
       [
@@ -211,7 +192,6 @@ describe('e2e: client.search.bulkBasic', () => {
 
 describe('e2e: client.search.bulkSemantic', () => {
   runOrSkip('returns a wrapper with results + aggregate counts', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.search.bulkSemantic(
       [
@@ -231,7 +211,6 @@ describe('e2e: client.search.bulkSemantic', () => {
 
 describe('e2e: client.search.similar (XOR variants)', () => {
   runOrSkip('similar by conceptId returns ranked similar concepts', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.search.similar({
       conceptId: E2E_CONCEPT_IDS.diabetes,
@@ -244,7 +223,6 @@ describe('e2e: client.search.similar (XOR variants)', () => {
   });
 
   runOrSkip('similar by conceptName works for known names', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.search.similar({
       conceptName: 'Type 2 diabetes mellitus',
@@ -256,7 +234,6 @@ describe('e2e: client.search.similar (XOR variants)', () => {
   });
 
   runOrSkip('similar by free-text query (no collision with PerCallOptions.query)', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.search.similar({
       query: 'elevated blood sugar',
@@ -267,7 +244,6 @@ describe('e2e: client.search.similar (XOR variants)', () => {
   });
 
   runOrSkip('algorithm: "lexical" returns text-based matches', async () => {
-    await softThrottle();
     const client = e2eClient();
     const { data, error } = await client.search.similar({
       conceptName: 'diabetes',
