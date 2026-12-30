@@ -42,15 +42,12 @@ describe('e2e: server-side errors', () => {
     expect([400, 404]).toContain(error?.statusCode);
   });
 
-  runOrSkip('domains.concepts with an unknown domain returns an empty concepts array', async () => {
+  runOrSkip('domains.concepts with an unknown domain returns not_found', async () => {
     const client = e2eClientNoRetry();
     const { data, error } = await client.domains.concepts('NotARealDomain');
-    if (isTransient(error?.name)) return;
-    // Server returns 200 OK with `{ concepts: [] }` for unknown domains
-    // rather than a 404. Treat empty as the "no matches" signal.
-    expect(error).toBeNull();
-    expect(Array.isArray(data?.concepts)).toBe(true);
-    expect(data?.concepts.length).toBe(0);
+    expect(data).toBeNull();
+    expect(error?.name).toBe('not_found');
+    expect(error?.statusCode).toBe(404);
   });
 
   runOrSkip('hierarchy.ancestors for non-existent concept returns not_found', async () => {
